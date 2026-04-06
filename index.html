@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ryan &amp; Nathaly &mdash; 11.04.2025</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #f5efe6;
+  font-family: Georgia, serif;
+}
+
+#confetti-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 999;
+}
+
+nav {
+  background: #f5efe6;
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1.5px solid #c8753a;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nav-logo { color: #c8753a; font-size: 15px; letter-spacing: 0.15em; font-style: italic; }
+.nav-links { display: flex; gap: 20px; }
+.nav-links a { color: #9a5a2a; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
+
+/* HERO */
+.hero {
+  background: #f5efe6;
+  text-align: center;
+  padding: 30px 24px 24px;
+  border-bottom: 1.5px solid #c8753a;
+}
+.hero-tag { color: #9a5a2a; font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; margin-bottom: 2px; }
+.hero-names { color: #c8753a; font-size: 36px; letter-spacing: 0.12em; text-transform: uppercase; font-style: italic; margin-bottom: 8px; }
+.hero-date { color: #7a4020; font-size: 12px; font-weight: bold; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 18px; }
+.countdown { display: flex; justify-content: center; gap: 10px; margin-bottom: 12px; }
+.cbox { background: #c8753a; color: #f8f3ea; padding: 8px 14px; border-radius: 3px; text-align: center; min-width: 52px; }
+.cnum { font-size: 20px; font-weight: 700; display: block; line-height: 1.1; }
+.clbl { font-size: 8px; letter-spacing: 0.1em; color: #fde0c0; text-transform: uppercase; }
+.hero-obs { color: #a07050; font-size: 10px; letter-spacing: 0.08em; font-style: italic; }
+
+/* TIMELINE */
+.tl-header { text-align: center; padding: 28px 24px 10px; }
+.tl-header-title { color: #c8753a; font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; font-style: italic; margin-bottom: 4px; }
+.tl-header-sub { color: #a07050; font-size: 10px; font-style: italic; }
+
+.timeline {
+  padding: 0 24px 0;
+  position: relative;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.tl-line-center {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 80px;
+  width: 2px;
+  background: #c8753a;
+  transform: translateX(-50%);
+  z-index: 0;
+}
+
+.moment {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  z-index: 1;
+}
+
+.moment-left { flex: 1; padding: 18px 18px 18px 0; text-align: right; }
+.moment-right { flex: 1; padding: 18px 0 18px 18px; text-align: left; }
+
+.moment-dot {
+  width: 18px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 22px;
+}
+.dot-circle {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #c8753a;
+  border: 3px solid #f5efe6;
+  box-shadow: 0 0 0 2px #c8753a;
+}
+
+.photo-card {
+  background: #fff9f2;
+  border: 1.5px solid #d4a870;
+  border-radius: 8px;
+  overflow: hidden;
+  display: inline-block;
+  width: 160px;
+  box-shadow: 2px 2px 8px rgba(200,117,58,0.15);
+}
+.photo-placeholder {
+  width: 160px;
+  height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.photo-icon { font-size: 32px; }
+.photo-hint { font-size: 9px; color: #a07050; text-align: center; font-style: italic; line-height: 1.4; }
+.photo-caption { padding: 6px 8px; text-align: center; border-top: 1px solid #e8d0b0; }
+.photo-caption-year { color: #c8753a; font-size: 11px; font-weight: bold; letter-spacing: 0.1em; }
+
+.moment-title { color: #c8753a; font-size: 12px; font-weight: bold; letter-spacing: 0.06em; margin-bottom: 6px; }
+.moment-text { color: #7a4020; font-size: 11px; line-height: 1.7; font-style: italic; }
+.moment-emoji { font-size: 18px; margin-bottom: 5px; display: block; }
+
+/* FINAL - sem linha entre foto e nome */
+.moment-final {
+  text-align: center;
+  padding: 10px 0 28px;
+  position: relative;
+  z-index: 1;
+}
+.final-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #c8753a;
+  border: 4px solid #f5efe6;
+  box-shadow: 0 0 0 3px #c8753a;
+  margin: 0 auto 16px;
+}
+.final-photo {
+  border: 2px solid #c8753a;
+  border-radius: 10px;
+  overflow: hidden;
+  width: 220px;
+  margin: 0 auto 16px;
+  box-shadow: 0 4px 16px rgba(200,117,58,0.2);
+}
+.final-photo-inner {
+  width: 220px;
+  height: 165px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #fdf0e0;
+}
+/* NOME direto abaixo da foto - sem nenhuma linha ou borda */
+.final-title { color: #c8753a; font-size: 22px; font-style: italic; letter-spacing: 0.1em; margin-bottom: 5px; }
+.final-date { color: #7a4020; font-size: 11px; font-weight: bold; letter-spacing: 0.18em; text-transform: uppercase; }
+
+/* DIVIDER */
+.divider { border: none; border-top: 1.5px solid #c8753a; }
+
+/* MESSAGES */
+.msg-section {
+  padding: 28px 24px;
+  background: #fdf8f0;
+  max-width: 500px;
+  margin: 0 auto;
+}
+.sec-title { color: #c8753a; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; text-align: center; margin-bottom: 4px; font-style: italic; }
+.sec-sub { color: #a07050; font-size: 10px; text-align: center; margin-bottom: 18px; font-style: italic; }
+.mform { display: flex; flex-direction: column; gap: 10px; }
+
+/* CAMPOS BRANCOS COM TEXTO ESCURO */
+input.minput {
+  background: #ffffff !important;
+  border: 1.5px solid #c8a070 !important;
+  border-radius: 4px !important;
+  padding: 11px 12px !important;
+  color: #4a2a0a !important;
+  font-size: 13px !important;
+  font-family: Georgia, serif !important;
+  outline: none !important;
+  width: 100% !important;
+  -webkit-appearance: none !important;
+}
+input.minput::placeholder { color: #c8906050 !important; }
+input.minput:focus { border-color: #c8753a !important; }
+
+textarea.mtextarea {
+  background: #ffffff !important;
+  border: 1.5px solid #c8a070 !important;
+  border-radius: 4px !important;
+  padding: 11px 12px !important;
+  color: #4a2a0a !important;
+  font-size: 13px !important;
+  font-family: Georgia, serif !important;
+  height: 90px !important;
+  resize: none !important;
+  outline: none !important;
+  width: 100% !important;
+  -webkit-appearance: none !important;
+}
+textarea.mtextarea::placeholder { color: #c8906050 !important; }
+textarea.mtextarea:focus { border-color: #c8753a !important; }
+
+.when-lbl { color: #7a4020; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+.when-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+
+button.wopt {
+  border: 1.5px solid #c8753a !important;
+  border-radius: 20px !important;
+  padding: 5px 12px !important;
+  font-size: 10px !important;
+  color: #c8753a !important;
+  cursor: pointer !important;
+  background: #ffffff !important;
+  font-family: Georgia, serif !important;
+  transition: all 0.2s !important;
+}
+button.wopt.sel {
+  background: #c8753a !important;
+  color: #ffffff !important;
+  font-weight: bold !important;
+}
+
+button.mbtn {
+  background: #c8753a !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 4px !important;
+  padding: 12px !important;
+  font-size: 11px !important;
+  font-weight: bold !important;
+  letter-spacing: 0.18em !important;
+  text-transform: uppercase !important;
+  cursor: pointer !important;
+  font-family: Georgia, serif !important;
+  width: 100% !important;
+}
+button.mbtn:hover { background: #a85c28 !important; }
+
+.msg-lock-note { text-align: center; color: #a07050; font-size: 9px; font-style: italic; margin-top: 6px; }
+.msg-success { display: none; text-align: center; color: #c8753a; font-size: 13px; font-style: italic; padding: 20px 10px; line-height: 1.7; }
+
+footer { background: #c8753a; padding: 12px 24px; text-align: center; }
+footer p { color: #fde8cc; font-size: 10px; letter-spacing: 0.1em; font-style: italic; }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<nav>
+  <span class="nav-logo">Ryan &amp; Nathaly ♥</span>
+  <div class="nav-links">
+    <a href="#historia">nossa história</a>
+    <a href="#mensagem">mensagem</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <svg width="140" height="50" viewBox="0 0 140 50" fill="none" style="display:block;margin:0 auto 12px;">
+    <path d="M70 24 C54 8, 8 3, 5 15 C2 27, 36 27, 70 24Z" stroke="#c8753a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M70 24 C86 8, 132 3, 135 15 C138 27, 104 27, 70 24Z" stroke="#c8753a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <circle cx="70" cy="24" r="4" fill="#c8753a" opacity="0.75"/>
+    <line x1="70" y1="28" x2="70" y2="46" stroke="#c8753a" stroke-width="1.4" stroke-dasharray="3,2"/>
+    <circle cx="70" cy="48" r="2" fill="#c8753a" opacity="0.5"/>
+    <path d="M5 15 C1 30, 14 42, 8 47" stroke="#c8753a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <path d="M135 15 C139 30, 126 42, 132 47" stroke="#c8753a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div class="hero-tag">A história de</div>
+  <div class="hero-names">Ryan &amp; Nathaly</div>
+  <div class="hero-date">11 de Abril de 2025 &nbsp;|&nbsp; 12h</div>
+  <div class="countdown">
+    <div class="cbox"><span class="cnum" id="cd-d">00</span><span class="clbl">dias</span></div>
+    <div class="cbox"><span class="cnum" id="cd-h">00</span><span class="clbl">horas</span></div>
+    <div class="cbox"><span class="cnum" id="cd-m">00</span><span class="clbl">min</span></div>
+    <div class="cbox"><span class="cnum" id="cd-s">00</span><span class="clbl">seg</span></div>
+  </div>
+  <div class="hero-obs">✦ Role para baixo e descubra a história deles ✦</div>
+</div>
+
+<div class="tl-header" id="historia">
+  <div class="tl-header-title">✦ Nossa história ✦</div>
+  <div class="tl-header-sub">Cada momento que nos trouxe até aqui</div>
+</div>
+
+<div class="timeline">
+  <div class="tl-line-center"></div>
+
+  <div class="moment">
+    <div class="moment-left">
+      <div class="photo-card">
+        <div class="photo-placeholder" style="background:#fde8d0;">
+          <span class="photo-icon">📍</span>
+          <span class="photo-hint">Foto do primeiro<br>encontro aqui</span>
+        </div>
+        <div class="photo-caption"><span class="photo-caption-year">2020</span></div>
+      </div>
+    </div>
+    <div class="moment-dot"><div class="dot-circle"></div></div>
+    <div class="moment-right">
+      <span class="moment-emoji">💫</span>
+      <div class="moment-title">O primeiro encontro</div>
+      <div class="moment-text">Foi aqui que tudo começou. Um encontro que nenhum dos dois esperava, mas que mudou tudo. O destino colocou Ryan e Nathaly no mesmo lugar, na hora certa.</div>
+    </div>
+  </div>
+
+  <div class="moment">
+    <div class="moment-left">
+      <span class="moment-emoji" style="display:block;text-align:right;">💬</span>
+      <div class="moment-title" style="text-align:right;">As primeiras conversas</div>
+      <div class="moment-text" style="text-align:right;">Horas no telefone, mensagens até de madrugada. Descobrindo que tinham muito mais em comum do que imaginavam.</div>
+    </div>
+    <div class="moment-dot"><div class="dot-circle"></div></div>
+    <div class="moment-right">
+      <div class="photo-card">
+        <div class="photo-placeholder" style="background:#f0e8d8;">
+          <span class="photo-icon">☕</span>
+          <span class="photo-hint">Foto dos primeiros<br>momentos juntos</span>
+        </div>
+        <div class="photo-caption"><span class="photo-caption-year">2020</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="moment">
+    <div class="moment-left">
+      <div class="photo-card">
+        <div class="photo-placeholder" style="background:#fce0d0;">
+          <span class="photo-icon">❤️</span>
+          <span class="photo-hint">Foto do início<br>do namoro</span>
+        </div>
+        <div class="photo-caption"><span class="photo-caption-year">2021</span></div>
+      </div>
+    </div>
+    <div class="moment-dot"><div class="dot-circle"></div></div>
+    <div class="moment-right">
+      <span class="moment-emoji">💑</span>
+      <div class="moment-title">Ficamos juntos!</div>
+      <div class="moment-text">O dia em que pararam de fingir que eram só amigos. Ryan pediu, Nathaly disse sim — e a vida de ambos nunca mais foi a mesma.</div>
+    </div>
+  </div>
+
+  <div class="moment">
+    <div class="moment-left">
+      <span class="moment-emoji" style="display:block;text-align:right;">✈️</span>
+      <div class="moment-title" style="text-align:right;">Aventuras juntos</div>
+      <div class="moment-text" style="text-align:right;">Viagens, experiências e memórias construídas juntos. A vida ficou muito melhor em companhia um do outro.</div>
+    </div>
+    <div class="moment-dot"><div class="dot-circle"></div></div>
+    <div class="moment-right">
+      <div class="photo-card">
+        <div class="photo-placeholder" style="background:#e8f0d8;">
+          <span class="photo-icon">🌍</span>
+          <span class="photo-hint">Foto de uma<br>viagem especial</span>
+        </div>
+        <div class="photo-caption"><span class="photo-caption-year">2022</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="moment">
+    <div class="moment-left">
+      <div class="photo-card">
+        <div class="photo-placeholder" style="background:#fde8f0;">
+          <span class="photo-icon">💍</span>
+          <span class="photo-hint">Foto do pedido<br>de casamento</span>
+        </div>
+        <div class="photo-caption"><span class="photo-caption-year">2024</span></div>
+      </div>
+    </div>
+    <div class="moment-dot"><div class="dot-circle"></div></div>
+    <div class="moment-right">
+      <span class="moment-emoji">💍</span>
+      <div class="moment-title">Ela disse SIM!</div>
+      <div class="moment-text">O momento mais esperado. Ryan se ajoelhou, o coração acelerou, as lágrimas vieram — e Nathaly disse a palavra que mudou tudo: <em>sim</em>. Para sempre.</div>
+    </div>
+  </div>
+
+  <div class="moment-final">
+    <div class="final-dot"></div>
+    <div class="final-photo">
+      <div class="final-photo-inner">
+        <span style="font-size:40px;">💒</span>
+        <span style="color:#c8753a;font-size:11px;font-style:italic;">Foto do casal aqui</span>
+      </div>
+    </div>
+    <div class="final-title">Ryan &amp; Nathaly</div>
+    <div class="final-date">11 de Abril de 2025 &nbsp;✦&nbsp; Para sempre</div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<div style="background:#fdf8f0;padding:28px 24px;" id="mensagem">
+  <div class="msg-section">
+    <div class="sec-title">✦ Deixe sua mensagem ✦</div>
+    <div class="sec-sub">Escreva um desejo para o casal — só eles poderão ler</div>
+    <div class="mform" id="mform">
+      <input type="text" class="minput" id="m-name" placeholder="Seu nome completo" />
+      <textarea class="mtextarea" id="m-msg" placeholder="Escreva seu desejo, conselho ou mensagem carinhosa para Ryan e Nathaly..."></textarea>
+      <div class="when-lbl">Quando o casal pode ler?</div>
+      <div class="when-opts">
+        <button class="wopt sel" onclick="sw(this,'now')">Agora ✦</button>
+        <button class="wopt" onclick="sw(this,'1y')">1º aniversário 🔒</button>
+        <button class="wopt" onclick="sw(this,'5y')">5 anos 🔒</button>
+        <button class="wopt" onclick="sw(this,'10y')">10 anos 🔒</button>
+      </div>
+      <button class="mbtn" onclick="send()">Enviar com amor ♥</button>
+      <div class="msg-lock-note">🔒 As mensagens são privadas — apenas Ryan e Nathaly poderão ler</div>
+    </div>
+    <div class="msg-success" id="msg-ok">
+      ✦ Mensagem enviada com amor! ✦<br><br>
+      <span style="font-size:11px;color:#a07050;">Obrigado por fazer parte deste dia tão especial para Ryan e Nathaly.</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>feito com amor por um amigo especial &nbsp;✦&nbsp; 11.04.2025</p>
+</footer>
+
+<script>
+var ws = 'now';
+function sw(el, v) {
+  ws = v;
+  document.querySelectorAll('.wopt').forEach(function(b){ b.classList.remove('sel'); });
+  el.classList.add('sel');
+}
+
+function send() {
+  var n = document.getElementById('m-name').value.trim();
+  var m = document.getElementById('m-msg').value.trim();
+  if (!n || !m) { alert('Preencha seu nome e sua mensagem ♥'); return; }
+  document.getElementById('mform').style.display = 'none';
+  document.getElementById('msg-ok').style.display = 'block';
+  launch(60);
+}
+
+function tick() {
+  var t = new Date('2025-04-11T12:00:00'), now = new Date(), d = Math.max(0, t - now);
+  document.getElementById('cd-d').textContent = String(Math.floor(d/86400000)).padStart(2,'0');
+  document.getElementById('cd-h').textContent = String(Math.floor((d%86400000)/3600000)).padStart(2,'0');
+  document.getElementById('cd-m').textContent = String(Math.floor((d%3600000)/60000)).padStart(2,'0');
+  document.getElementById('cd-s').textContent = String(Math.floor((d%60000)/1000)).padStart(2,'0');
+}
+tick(); setInterval(tick, 1000);
+
+var canvas = document.getElementById('confetti-canvas');
+var ctx = canvas.getContext('2d');
+var parts = []; var running = false;
+var SYMS = ['❤️','🌸','✨','💍','🌺','🕊️','💐','⭐','💛','🌟'];
+
+function launch(n) {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  for (var i = 0; i < n; i++) {
+    parts.push({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 150,
+      s: SYMS[Math.floor(Math.random() * SYMS.length)],
+      sz: 16 + Math.random() * 14,
+      vx: (Math.random() - 0.5) * 2.5,
+      vy: 1.8 + Math.random() * 2.5,
+      life: 180 + Math.random() * 100,
+      alpha: 1
+    });
+  }
+  if (!running) { running = true; loop(); }
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  var alive = false;
+  parts.forEach(function(p) {
+    p.x += p.vx; p.y += p.vy; p.life--;
+    if (p.life < 60) p.alpha = p.life / 60;
+    if (p.life > 0) {
+      alive = true;
+      ctx.save(); ctx.globalAlpha = p.alpha;
+      ctx.font = p.sz + 'px serif';
+      ctx.fillText(p.s, p.x, p.y);
+      ctx.restore();
+    }
+  });
+  parts = parts.filter(function(p){ return p.life > 0; });
+  if (alive) requestAnimationFrame(loop);
+  else running = false;
+}
+
+window.addEventListener('resize', function(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+setTimeout(function(){ launch(40); }, 600);
+</script>
+</body>
+</html>
